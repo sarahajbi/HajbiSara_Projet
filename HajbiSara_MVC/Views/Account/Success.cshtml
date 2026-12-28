@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Inscription réussie";
+    var prenom = TempData["Prenom"] as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm mt-4 text-center">
+            <div class="card-body p-5">
+                <h2 class="h4 mb-3">Inscription réussie</h2>
+                <p class="mb-4">
+                    @(string.IsNullOrEmpty(prenom) ? "Votre compte" : $"Bienvenue {prenom}, votre compte") étudiant StageMatch a bien été créé.
+                </p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Retour à l'accueil</a>
+            </div>
+        </div>
+    </div>
+</div>
