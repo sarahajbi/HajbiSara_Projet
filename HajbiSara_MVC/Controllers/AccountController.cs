@@ -11,18 +11,23 @@ namespace HajbiSara_MVC.Controllers
         private const string RoleEtudiant = "Etudiant";
 
         private readonly UserManager<IdentityUser> _userManager;
+        private readonly SignInManager<IdentityUser> _signInManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _context;
 
         // Injection de dépendances : services enregistrés dans Program.cs
         public AccountController(UserManager<IdentityUser> userManager,
+                                 SignInManager<IdentityUser> signInManager,
                                  RoleManager<IdentityRole> roleManager,
                                  ApplicationDbContext context)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _roleManager = roleManager;
             _context = context;
         }
+
+        // ===================== INSCRIPTION =====================
 
         // GET /Account/Register : affiche le formulaire vide
         [HttpGet]
@@ -33,11 +38,9 @@ namespace HajbiSara_MVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            // 1. Validation côté serveur (Data Annotations)
             if (!ModelState.IsValid)
-                return View(model); // réaffiche le formulaire avec les erreurs
+                return View(model);
 
-            // 2. Création du compte Identity (le mot de passe est haché automatiquement)
             var user = new IdentityUser
             {
                 UserName = model.Email,
@@ -53,12 +56,10 @@ namespace HajbiSara_MVC.Controllers
                 return View(model);
             }
 
-            // 3. Attribution du rôle Etudiant (créé s'il n'existe pas encore)
             if (!await _roleManager.RoleExistsAsync(RoleEtudiant))
                 await _roleManager.CreateAsync(new IdentityRole(RoleEtudiant));
             await _userManager.AddToRoleAsync(user, RoleEtudiant);
 
-            // 4. Création de la fiche Etudiant liée au compte
             _context.Etudiants.Add(new Etudiant
             {
                 Nom = model.Nom,
@@ -68,14 +69,63 @@ namespace HajbiSara_MVC.Controllers
             });
             await _context.SaveChangesAsync();
 
-            // 5. Redirection (pattern Post-Redirect-Get)
             TempData["Prenom"] = model.Prenom;
             return RedirectToAction(nameof(Success));
         }
 
-        // GET /Account/Success : page de confirmation
         [HttpGet]
         public IActionResult Success() => View();
+
+        // ===================== CONNEXION =====================
+
+        // GET /Account/Login : affiche le formulaire de connexion
+        [HttpGet]
+        public IActionResult Login(string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return View(new LoginViewModel());
+        }
+
+        // POST /Account/Login : vérifie l'e-mail et le mot de passe
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var result = await _signInManager.PasswordSignInAsync(
+                model.Email, model.Password, model.SeSouvenir, lockoutOnFailure: false);
+
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "E-mail ou mot de passe incorrect.");
+                return View(model);
+            }
+
+            // Retour à la page demandée avant la connexion (si elle est locale)
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        // ===================== DÉCONNEXION =====================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Home");
+        }
+
+        // ===================== ACCÈS REFUSÉ =====================
+
+        [HttpGet]
+        public IActionResult AccessDenied() => View();
 
         // Messages d'erreur Identity en français
         private static string TraduireErreur(IdentityError erreur) => erreur.Code switch

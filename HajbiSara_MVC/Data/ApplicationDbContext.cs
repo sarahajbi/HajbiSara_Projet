@@ -1,4 +1,4 @@
-using HajbiSara_MVC.Entity;
+﻿using HajbiSara_MVC.Entity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -13,17 +13,17 @@ namespace HajbiSara_MVC.Data
         {
         }
 
-        public DbSet<Secteur> Secteurs => Set<Secteur>();
-        public DbSet<Entreprise> Entreprises => Set<Entreprise>();
-        public DbSet<Recruteur> Recruteurs => Set<Recruteur>();
-        public DbSet<Etudiant> Etudiants => Set<Etudiant>();
-        public DbSet<Competence> Competences => Set<Competence>();
-        public DbSet<EtudiantCompetence> EtudiantCompetences => Set<EtudiantCompetence>();
-        public DbSet<Offre> Offres => Set<Offre>();
-        public DbSet<OffreCompetence> OffreCompetences => Set<OffreCompetence>();
-        public DbSet<Candidature> Candidatures => Set<Candidature>();
-        public DbSet<Entretien> Entretiens => Set<Entretien>();
-        public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<Secteur> Secteurs { get; set; }
+        public DbSet<Entreprise> Entreprises { get; set; }
+        public DbSet<Recruteur> Recruteurs { get; set; }
+        public DbSet<Etudiant> Etudiants { get; set; }
+        public DbSet<Competence> Competences { get; set; }
+        public DbSet<EtudiantCompetence> EtudiantCompetences { get; set; }
+        public DbSet<Offre> Offres { get; set; }
+        public DbSet<OffreCompetence> OffreCompetences { get; set; }
+        public DbSet<Candidature> Candidatures { get; set; }
+        public DbSet<Entretien> Entretiens { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

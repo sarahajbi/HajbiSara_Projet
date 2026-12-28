@@ -1,4 +1,4 @@
-using HajbiSara_MVC.Data;
+﻿using HajbiSara_MVC.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +39,12 @@ builder.Services.AddControllersWithViews();
 //  builder.Services.AddScoped<IOffreService, OffreService>();)
 
 var app = builder.Build();
+
+// Création des rôles et des comptes de démonstration
+using (var scope = app.Services.CreateScope())
+{
+    await SeedData.InitialiserAsync(scope.ServiceProvider);
+}
 
 // ---------- Pipeline HTTP ----------
 if (!app.Environment.IsDevelopment())
